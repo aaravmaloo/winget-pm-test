@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: aaravmaloo.pm
+PackageVersion: 12.0.0
+PackageLocale: en-US
+Publisher: Aarav Maloo
+PackageName: pm
+License: GPL-3.0
+ShortDescription: test
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

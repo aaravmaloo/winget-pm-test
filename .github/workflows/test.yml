@@ -1,0 +1,43 @@
+name: test
+on: push
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          winget --version
+          winget settings --enable LocalManifestFiles
+          winget validate --manifest m
+          winget install --manifest m --accept-package-agreements --accept-source-agreements --disable-interactivity --verbose-logs
+          "install exit $LASTEXITCODE"
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          Get-Command pm | Format-List Source
+          "version: $(pm --version)"
+          pm info
+          winget list --id aaravmaloo.pm --disable-interactivity
+      - shell: pwsh
+        name: Defender scan
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          Get-MpComputerStatus | Format-List AMRunningMode,RealTimeProtectionEnabled,AntivirusSignatureVersion
+          & $mp -SignatureUpdate | Select-Object -Last 2
+          foreach ($a in 'amd64','arm64') {
+            $z = "apm-v12.0.0-windows_$a.zip"
+            curl.exe -sLO "https://github.com/apms-org/cli/releases/download/v12.0.0/$z"
+            Expand-Archive $z $a
+            & $mp -Scan -ScanType 3 -File "$PWD\$a" -DisableRemediation
+            "$a scan exit $LASTEXITCODE"
+          }
+          exit 0
+      - shell: pwsh
+        name: Uninstall
+        run: |
+          winget uninstall --id aaravmaloo.pm --disable-interactivity
+          "uninstall exit $LASTEXITCODE"
