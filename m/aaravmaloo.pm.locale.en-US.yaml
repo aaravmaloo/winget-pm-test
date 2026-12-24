@@ -1,4 +1,5 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Created for APM
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: aaravmaloo.pm
 PackageVersion: 12.0.0
@@ -26,4 +27,4 @@ Tags:
 - vault
 ReleaseNotesUrl: https://github.com/apms-org/cli/releases/tag/v12.0.0
 ManifestType: defaultLocale
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0

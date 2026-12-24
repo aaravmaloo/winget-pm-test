@@ -1,4 +1,5 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+# Created for APM
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 
 PackageIdentifier: aaravmaloo.pm
 PackageVersion: 12.0.0
@@ -21,4 +22,4 @@ Installers:
   InstallerUrl: https://github.com/apms-org/cli/releases/download/v12.0.0/apm-v12.0.0-windows_arm64.zip
   InstallerSha256: 9A6059FDD1F17A1AF31627AFFCC6FE946D80858C6ED7FA467B12E3EE3B147F99
 ManifestType: installer
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0

@@ -1,5 +1,7 @@
 name: test
 on: push
+env:
+  GH_TOKEN: ${{ github.token }}
 jobs:
   test:
     strategy:
@@ -12,7 +14,14 @@ jobs:
       - uses: actions/checkout@v4
       - shell: pwsh
         run: |
-          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { "no winget"; Install-Module Microsoft.WinGet.Client -Force; Repair-WinGetPackageManager -AllUsers }
+          $ErrorActionPreference = 'Continue'
+          $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+          gh release download -R microsoft/winget-cli -p '*.msixbundle' -p 'DesktopAppInstaller_Dependencies.zip' -D wg
+          Expand-Archive wg/DesktopAppInstaller_Dependencies.zip wg/deps
+          $deps = Get-ChildItem "wg/deps/$arch" -Include *.appx,*.msix -Recurse | ForEach-Object FullName
+          powershell -NoProfile -Command "Add-AppxPackage -Path '$((Get-ChildItem wg/*.msixbundle).FullName)' -DependencyPath $(($deps | ForEach-Object { "'$_'" }) -join ',') -ForceApplicationShutdown"
+          $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
+          "arch $arch"
           winget --version
           winget settings --enable LocalManifestFiles
           winget validate --manifest m
@@ -21,6 +30,7 @@ jobs:
           $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
           Get-Command pm | Format-List Source
           "version: $(pm --version)"
+          $b = [IO.File]::ReadAllBytes((Get-Item (Get-Command pm).Source).ResolveLinkTarget($true).FullName); $o = [BitConverter]::ToInt32($b,60); "machine: 0x{0:X}" -f [BitConverter]::ToUInt16($b,$o+4)
           pm info
           winget list --id aaravmaloo.pm --accept-source-agreements --disable-interactivity
           exit 0
@@ -41,5 +51,6 @@ jobs:
       - shell: pwsh
         name: Uninstall
         run: |
+          $env:Path += ";$env:LOCALAPPDATA\Microsoft\WindowsApps"
           winget uninstall --manifest m --accept-source-agreements --disable-interactivity
           "uninstall exit $LASTEXITCODE"
