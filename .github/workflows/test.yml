@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - shell: pwsh
         run: |
-          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { "no winget"; Install-PackageProvider NuGet -Force | Out-Null; Install-Module Microsoft.WinGet.Client -Force; Repair-WinGetPackageManager -AllUsers }
+          if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { "no winget"; Install-Module Microsoft.WinGet.Client -Force; Repair-WinGetPackageManager -AllUsers }
           winget --version
           winget settings --enable LocalManifestFiles
           winget validate --manifest m
@@ -41,5 +41,5 @@ jobs:
       - shell: pwsh
         name: Uninstall
         run: |
-          winget uninstall --id aaravmaloo.pm --accept-source-agreements --disable-interactivity
+          winget uninstall --manifest m --accept-source-agreements --disable-interactivity
           "uninstall exit $LASTEXITCODE"

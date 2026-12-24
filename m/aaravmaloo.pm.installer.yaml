@@ -4,6 +4,8 @@ PackageIdentifier: aaravmaloo.pm
 PackageVersion: 12.0.0
 InstallerType: zip
 NestedInstallerType: portable
+Commands:
+- pm
 ReleaseDate: 2026-12-23
 Installers:
 - Architecture: x64
